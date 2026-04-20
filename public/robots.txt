@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+
+# Prevent indexing APIs and sensitive paths
+Disallow: /api/
+Disallow: /socket.io/
+
+Sitemap: https://temp.repozis.ru/sitemap.xml

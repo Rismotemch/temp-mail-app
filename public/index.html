@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Временная почта (TempMail) | Без регистрации | Repozis</title>
+    <meta name="description" content="Защитите свой основной ящик от спама с нашей безопасной временной почтой. Доступ на 10 недель без регистраций и СМС.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <!-- Google Fonts: Inter as the premium font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Yandex.RTB -->
+    <script>window.yaContextCb=window.yaContextCb||[]</script>
+    <script src="https://yandex.ru/ads/system/context.js" async></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.6/purify.min.js"></script>
+    <script src="/app.js" defer></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" defer></script>
+    <script src="ui.js" defer></script>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="/" class="logo">
+                Repozis TempMail
+            </a>
+            <nav class="header-nav">
+                <a href="/" class="active">Главная</a>
+                <a href="/how-it-works.html">Инструкция</a>
+                <a href="/protect-from-spam.html">Анти-Спам</a>
+                <a href="/api.html">API</a>
+                <a href="/faq.html">FAQ</a>
+            </nav>
+            <button class="menu-toggle" aria-label="Меню">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Yandex.RTB R-A-19133761-12 (Top) -->
+    <div id="yandex_rtb_R-A-19133761-12-top"></div>
+    <script>
+        window.yaContextCb.push(() => {
+            Ya.Context.AdvManager.render({
+                "blockId": "R-A-19133761-12",
+                "renderTo": "yandex_rtb_R-A-19133761-12-top"
+            })
+        })
+    </script>
+
+    <div class="container main-layout">
+        <main class="main-content-col">
+            <!-- Section 1: Intro -->
+            <section class="brand-intro text-center">
+                <h1>Безопасная почта для каждого</h1>
+                <p class="text-center">Сгенерируйте временный email-адрес за несколько секунд и защитите свои личные данные навсегда. Ваш ящик будет активен 10 недель.</p>
+            </section>
+
+            <!-- Section 2: App Container (Hidden until app.js starts) -->
+            <div id="app" style="display:none;">
+                
+                <!-- State: Initial Create -->
+                <div id="state-create" class="app-card card">
+                    <div class="create-mail-prompt">
+                        <div class="prompt-icon">🛡️</div>
+                        <h2>Готовы к защите?</h2>
+                        <p>Нажмите на кнопку ниже, чтобы сгенерировать ваш анонимный временный email-адрес.</p>
+                        <button id="btn-create" class="btn btn-primary btn-large">Получить защищенный адрес</button>
+                    </div>
+                </div>
+
+                <!-- State: Mailbox Active -->
+                <div id="state-mailbox" style="display:none;">
+                    <div class="email-display">
+                        <div class="address-col">
+                            <div class="email-label">Ваш временный email-адрес</div>
+                            <div class="address" id="current-email">Генерация...</div>
+                        </div>
+                        <div class="email-actions">
+                            <button id="btn-copy" class="btn btn-primary btn-copy">Копировать</button>
+                            <button id="btn-change" class="btn btn-outline btn-icon" title="Сменить адрес">
+                                <svg viewBox="0 0 24 24" width="20" height="20" style="vertical-align: middle;"><path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0 1 12 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inbox Section -->
+                    <div class="mailbox-container">
+                        <div class="mailbox-header">
+                            <h3><span class="icon">📬</span> Входящие письма <span class="badge" id="message-count">0</span></h3>
+                        </div>
+                        
+                        <div id="loading" class="empty-state" style="display:none;">
+                            <div class="empty-icon">⏳</div>
+                            <h4>Загрузка сообщений...</h4>
+                        </div>
+
+                        <div id="empty-state" class="empty-state">
+                            <div class="empty-icon">📨</div>
+                            <h4>Ваш почтовый ящик пуст</h4>
+                            <p>Письма появятся здесь автоматически в реальном времени.</p>
+                        </div>
+
+                        <div id="messages-list"></div>
+                    </div>
+                </div>
+
+                <div id="turnstile-container" style="margin-bottom: 2rem;"></div>
+            </div>
+
+            <!-- Ad Block Middle (Better integration) -->
+            <div class="ad-container-mid" style="margin: 0 0 3rem 0;">
+                <div id="yandex_rtb_R-A-19133761-12-mid"></div>
+                <script>
+                    window.yaContextCb.push(() => {
+                        Ya.Context.AdvManager.render({
+                            "blockId": "R-A-19133761-12",
+                            "renderTo": "yandex_rtb_R-A-19133761-12-mid"
+                        })
+                    })
+                </script>
+            </div>
+
+            <article class="content-article seo-text">
+                <h2>Repozis TempMail — Ваша цифровая крепость</h2>
+                <p><strong>Repozis TempMail</strong> — это передовой сервис анонимных почтовых ящиков, созданный для тех, кто ценит свою приватность в интернете. Мы предоставляем мгновенный доступ к временной почте без регистрации, паролей и сбора личных данных.</p>
+                
+                <h3>Почему выбирают нас:</h3>
+                <ul>
+                    <li><strong>Полная анонимность:</strong> Никаких привязок к номеру телефона или основному email.</li>
+                    <li><strong>Защита от спама:</strong> Используйте временный адрес для подписок, чтобы основной ящик оставался чистым.</li>
+                    <li><strong>Долговечность:</strong> Ваш временный ящик активен в течение 10 недель, что идеально подходит для длительных тестов или регистраций.</li>
+                    <li><strong>Безопасность:</strong> Мы используем современные протоколы шифрования для защиты ваших входящих писем.</li>
+                </ul>
+
+                <p>Забудьте о назойливых рассылках и слежке. Сгенерируйте адрес, получите письмо и двигайтесь дальше. Ваш комфорт — наш приоритет.</p>
+            </article>
+        </main>
+
+        <aside class="sidebar-col">
+            <div class="sidebar-widget info-card">
+                <h3>Полезные статьи</h3>
+                <ul class="widget-links">
+                    <li><a href="/how-it-works.html">Как это работает?</a></li>
+                    <li><a href="/protect-from-spam.html">Защита от спама</a></li>
+                    <li><a href="/api.html">API для разработчиков</a></li>
+                    <li><a href="/why-anonymity.html">Об анонимности</a></li>
+                </ul>
+            </div>
+            
+            <!-- Sidebar Ad -->
+            <div id="yandex_rtb_R-A-19133761-12-side"></div>
+            <script>
+                window.yaContextCb.push(() => {
+                    Ya.Context.AdvManager.render({
+                        "blockId": "R-A-19133761-12",
+                        "renderTo": "yandex_rtb_R-A-19133761-12-side"
+                    })
+                })
+            </script>
+        </aside>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                Repozis TempMail
+            </div>
+            <nav class="footer-links">
+                <a href="/terms.html">Условия использования</a>
+                <a href="/privacy.html">Конфиденциальность</a>
+                <a href="/contacts.html">Контакты</a>
+                <a href="/api.html">API</a>
+            </nav>
+            <div class="footer-copyright">
+                &copy; 2026 Repozis. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Yandex.RTB R-A-19133761-13 (Mobile Floor Ad) -->
+    <script>
+    window.yaContextCb.push(() => {
+        Ya.Context.AdvManager.render({
+            "blockId": "R-A-19133761-13",
+            "type": "floorAd",
+            "platform": "touch"
+        })
+    })
+    </script>
+    <!-- Yandex.RTB R-A-19133761-14 (Desktop Floor Ad) -->
+    <script>
+    window.yaContextCb.push(() => {
+        Ya.Context.AdvManager.render({
+            "blockId": "R-A-19133761-14",
+            "type": "floorAd",
+            "platform": "desktop"
+        })
+    })
+    </script>
+    <!-- Preview Modal -->
+    <div id="preview-modal" class="modal" style="display:none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 id="preview-filename">Файл</h4>
+                <button id="btn-close-modal" class="btn-close">&times;</button>
+            </div>
+            <div id="preview-body" class="preview-body"></div>
+        </div>
+    </div>
+</body>
+
+</html>

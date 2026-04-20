@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.npm/
+
+# Database and Data
+/data/
+*.db
+*.sqlite
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment and Secrets
+.env
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Temporary/Test scripts
+downloaded.zip
+test-att.js
+test-mime.js
+test-mime2.js
+test-parse.js
+update-viewport.js
+move_nav.py
+mobile-ui.js
+output.log

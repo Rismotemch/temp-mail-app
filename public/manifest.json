@@ -1,0 +1,16 @@
+{
+  "name": "Repozis TempMail",
+  "short_name": "TempMail",
+  "description": "Приватный сервис временной почты на 10 недель.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "120x120",
+      "type": "image/png"
+    }
+  ]
+}

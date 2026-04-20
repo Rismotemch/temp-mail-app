@@ -1,0 +1,9 @@
+/* TEAM */
+  Developer: AI Assistant / Repozis Team
+  Contact: support@repozis.ru
+  Site: temp.repozis.ru
+  
+/* SITE */
+  Last update: 2026
+  Language: Russian
+  Doctype: HTML5
