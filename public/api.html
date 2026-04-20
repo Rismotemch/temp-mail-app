@@ -56,21 +56,79 @@
                 <p>Используйте наш API для автоматизации работы с временными почтовыми ящиками.</p>
             </div>
 
-            <article class="content-article seo-text">
-                <h2>1. Генерация адреса</h2>
-                <div class="api-endpoint">
-                    <code>GET https://temp.repozis.ru/api/v1/generate</code>
+            <!-- Base URL Card -->
+            <div class="api-base-url-card">
+                <h3 style="margin-bottom: 0.5rem; font-weight: 700;">🔗 Базовый URL</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 0.75rem;">Все запросы отправляются на следующий адрес:</p>
+                <code class="api-code-inline">https://temp.repozis.ru/api/v1</code>
+            </div>
+
+            <!-- Endpoint 1: Generate -->
+            <div class="api-method-card">
+                <div class="card-body">
+                    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem;">Генерация адреса</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Создает новый случайный анонимный почтовый адрес для приёма писем.</p>
+                    <div class="api-endpoint-box">
+                        <span class="api-method-badge">GET</span>
+                        <code style="font-size: 0.95rem; word-break: break-all;">/api/v1/generate</code>
+                    </div>
+                    <h4 style="font-weight: 700; margin-bottom: 0.75rem;">📤 Пример ответа</h4>
+                    <pre style="background: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 12px; overflow-x: auto; font-size: 0.9rem; line-height: 1.6;"><code>{
+  "email": "a7kx2m@temp.repozis.ru",
+  "expires_at": "2026-04-21T19:00:00Z"
+}</code></pre>
+                    <div class="instruction-step" style="margin-top: 1.5rem;">
+                        <h4>💡 Подсказка</h4>
+                        <p>Адрес активен в течение ограниченного времени. Сохраните значение <code>email</code> для последующей проверки входящих сообщений.</p>
+                    </div>
                 </div>
-                <p>Создает новый случайный анонимный адрес.</p>
-                
-                <h2>2. Список сообщений</h2>
-                <div class="api-endpoint">
-                    <code>GET https://temp.repozis.ru/api/v1/messages?email={email}</code>
+            </div>
+
+            <!-- Endpoint 2: Messages -->
+            <div class="api-method-card">
+                <div class="card-body">
+                    <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 0.75rem;">Список сообщений</h2>
+                    <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Возвращает список полученных писем для указанного временного адреса.</p>
+                    <div class="api-endpoint-box">
+                        <span class="api-method-badge">GET</span>
+                        <code style="font-size: 0.95rem; word-break: break-all;">/api/v1/messages?email={email}</code>
+                    </div>
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">📋 Параметры</h4>
+                    <ul class="api-params-list">
+                        <li><strong>email</strong> <em>(обязательный)</em> — адрес, полученный из <code>/generate</code></li>
+                    </ul>
+                    <h4 style="font-weight: 700; margin-bottom: 0.75rem;">📤 Пример ответа</h4>
+                    <pre style="background: #0f172a; color: #e2e8f0; padding: 1.25rem; border-radius: 12px; overflow-x: auto; font-size: 0.9rem; line-height: 1.6;"><code>[
+  {
+    "id": "msg_01",
+    "from": "noreply@example.com",
+    "subject": "Подтверждение регистрации",
+    "date": "2026-04-20T18:30:00Z",
+    "body": "Ваш код: 482910"
+  }
+]</code></pre>
+                    <div class="instruction-step" style="margin-top: 1.5rem;">
+                        <h4>💡 Подсказка</h4>
+                        <p>Если писем ещё нет — API вернёт пустой массив <code>[]</code>. Рекомендуем опрашивать эндпоинт с интервалом 5–10 секунд.</p>
+                    </div>
                 </div>
-                <p>Возвращает список полученных писем для указанного адреса.</p>
-                
-                <h2>3. Полная документация</h2>
-                <p>Наш API находится в стадии активной разработки. На данный момент доступны базовые функции для интеграции анонимной почты в ваши проекты.</p>
+            </div>
+
+            <!-- Limits & Rate Limiting -->
+            <div class="api-limits-box">
+                <h3 style="font-weight: 800; font-size: 1.35rem; margin-bottom: 0.75rem;">⚠️ Лимиты и ограничения</h3>
+                <ul style="padding-left: 1.5rem; color: var(--text-secondary); line-height: 2;">
+                    <li>Максимум <strong>60 запросов в минуту</strong> с одного IP</li>
+                    <li>Временный адрес существует <strong>ограниченное время</strong></li>
+                    <li>API предназначен для <strong>личного и некоммерческого</strong> использования</li>
+                    <li>Необходимые заголовки: <code>Content-Type: application/json</code></li>
+                </ul>
+            </div>
+
+            <!-- Full Documentation Note -->
+            <article class="content-article seo-text" style="margin-top: 2rem;">
+                <h2 style="margin-top: 0;">📚 Статус разработки</h2>
+                <p>Наш API находится в стадии активной разработки. На данный момент доступны базовые функции для интеграции анонимной почты в ваши проекты. В будущем будут добавлены: удаление адресов, вебхуки для новых писем и расширенная фильтрация.</p>
             </article>
         </main>
 
