@@ -29,6 +29,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let expandedId = null;
     let pollInterval = null;
     let turnstileWidgetId = null;
+    let notificationsEnabled = false;
+    let timerInterval = null;
+    let originalTitle = document.title;
     
     function copyToClipboard(text, callback) {
         if (navigator.clipboard && window.isSecureContext) {
@@ -83,6 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
         window.addEventListener('click', (e) => {
             if (e.target === previewModal) closeModal();
         });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && previewModal.style.display !== 'none') closeModal();
+        });
     }
 
     function showCreateView() {
@@ -117,6 +123,122 @@ document.addEventListener('DOMContentLoaded', () => {
         stateMailbox.style.display = 'block';
         currentEmail.textContent = session.email;
         renderMessages();
+        renderExpirationTimer();
+    }
+
+    function renderExpirationTimer() {
+        if (!session || !session.expiresAt) return;
+        
+        // Remove existing timer if any
+        const existingTimer = document.getElementById('expiration-timer');
+        if (existingTimer) existingTimer.remove();
+        if (timerInterval) clearInterval(timerInterval);
+
+        const timerDiv = document.createElement('div');
+        timerDiv.id = 'expiration-timer';
+        timerDiv.className = 'expiration-timer';
+        
+        const emailDisplay = document.querySelector('.email-display');
+        if (emailDisplay) {
+            emailDisplay.parentNode.insertBefore(timerDiv, emailDisplay.nextSibling);
+        }
+
+        function updateTimer() {
+            const now = new Date();
+            const expires = new Date(session.expiresAt);
+            const diff = expires - now;
+
+            if (diff <= 0) {
+                timerDiv.innerHTML = '<span class="timer-icon">⚠️</span> <span>Ящик истёк</span>';
+                timerDiv.classList.add('expired');
+                clearInterval(timerInterval);
+                return;
+            }
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+
+            let timeText;
+            if (days > 7) {
+                const weeks = Math.floor(days / 7);
+                const remainDays = days % 7;
+                timeText = `${weeks} нед. ${remainDays} дн.`;
+            } else if (days > 0) {
+                timeText = `${days} дн. ${hours} ч.`;
+            } else {
+                timeText = `${hours} ч. ${minutes} мин.`;
+            }
+
+            timerDiv.innerHTML = `<span class="timer-icon">⏳</span> <span>Ящик активен ещё <strong>${timeText}</strong></span>`;
+
+            if (days <= 3) {
+                timerDiv.classList.add('warning');
+            }
+        }
+
+        updateTimer();
+        timerInterval = setInterval(updateTimer, 60000); // Update every minute
+    }
+
+    function requestNotificationPermission() {
+        if (!('Notification' in window)) return;
+        
+        if (Notification.permission === 'granted') {
+            notificationsEnabled = true;
+            return;
+        }
+        
+        if (Notification.permission !== 'denied') {
+            Notification.requestPermission().then(permission => {
+                notificationsEnabled = (permission === 'granted');
+            });
+        }
+    }
+
+    function showNewMailNotification(count) {
+        // Sound notification (subtle beep)
+        try {
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.frequency.value = 880;
+            osc.type = 'sine';
+            gain.gain.value = 0.1;
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.15);
+        } catch (e) {}
+
+        // Browser notification
+        if (notificationsEnabled && document.hidden) {
+            const notification = new Notification('Repozis TempMail', {
+                body: `Новое письмо в ${session.email}`,
+                icon: '/favicon.png',
+                tag: 'new-mail'
+            });
+            notification.onclick = () => {
+                window.focus();
+                notification.close();
+            };
+        }
+
+        // Tab title blink
+        if (document.hidden) {
+            let blinkOn = true;
+            const blinkInterval = setInterval(() => {
+                document.title = blinkOn ? '📬 Новое письмо!' : originalTitle;
+                blinkOn = !blinkOn;
+            }, 1000);
+            
+            const stopBlink = () => {
+                clearInterval(blinkInterval);
+                document.title = originalTitle;
+                document.removeEventListener('visibilitychange', stopBlink);
+            };
+            document.addEventListener('visibilitychange', stopBlink);
+        }
     }
 
     async function handleCreateMailClick() {
@@ -127,6 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (turnstileWidgetId === null) {
             btnCreate.disabled = true;
+            btnCreate.setAttribute('aria-busy', 'true');
             btnCreate.textContent = 'Проверка безопасности...';
 
             const tsContainer = document.getElementById('turnstile-container');
@@ -142,6 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         console.error("Turnstile error:", errorCode);
                         alert("Не удалось пройти проверку. Попробуйте ещё раз.");
                         btnCreate.disabled = false;
+                        btnCreate.removeAttribute('aria-busy');
                         btnCreate.textContent = 'Получить защищенный адрес';
                         turnstile.reset(turnstileWidgetId);
                         document.getElementById('turnstile-container').classList.remove('active');
@@ -151,6 +275,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 console.error("Turnstile render err:", e);
                 alert("Ошибка загрузки проверки на бота.");
                 btnCreate.disabled = false;
+                btnCreate.removeAttribute('aria-busy');
                 btnCreate.textContent = 'Получить защищенный адрес';
                 turnstileWidgetId = null;
                 document.getElementById('turnstile-container').classList.remove('active');
@@ -191,11 +316,13 @@ document.addEventListener('DOMContentLoaded', () => {
             showMailboxView();
             initSocket();
             fetchMessages();
+            requestNotificationPermission();
             
             pollInterval = setInterval(fetchMessages, 5000);
         } catch (e) {
             alert(e.message || 'Ошибка при создании почты. Пожалуйста, попробуйте позже.');
             btnCreate.disabled = false;
+            btnCreate.removeAttribute('aria-busy');
             btnCreate.textContent = 'Получить защищенный адрес';
             if (turnstileWidgetId !== null && window.turnstile) {
                 turnstile.reset(turnstileWidgetId);
@@ -213,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
         
         socket.on('new_mail', () => {
             console.log('Real-time notification: New mail arrived!');
+            showNewMailNotification();
             fetchMessages();
         });
     }

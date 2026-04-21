@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Страница не найдена (404) | Repozis TempMail</title>
+    <meta name="description" content="Запрашиваемая страница не найдена. Вернитесь на главную или воспользуйтесь навигацией.">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="robots" content="noindex, follow">
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:site_name" content="Repozis TempMail">
+    <meta property="og:title" content="404 — Страница не найдена | Repozis TempMail">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Yandex.RTB -->
+    <script>window.yaContextCb=window.yaContextCb||[]</script>
+    <script src="https://yandex.ru/ads/system/context.js" async></script>
+    <script src="ui.js" defer></script>
+    <style>
+        .error-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 1.5rem;
+            min-height: 50vh;
+        }
+
+        .error-code {
+            font-size: clamp(6rem, 20vw, 12rem);
+            font-weight: 800;
+            letter-spacing: -4px;
+            line-height: 1;
+            background: linear-gradient(135deg, #1e40af 0%, #7c3aed 45%, #2563eb 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glitch 3s ease-in-out infinite;
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(2px, -2px); }
+            60% { transform: translate(-1px, -1px); }
+            80% { transform: translate(1px, 1px); }
+        }
+
+        .error-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            color: var(--text-main);
+        }
+
+        .error-description {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 500px;
+            margin: 0 auto 2.5rem;
+            line-height: 1.6;
+        }
+
+        .error-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .error-links {
+            margin-top: 3rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .error-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+
+        .error-links a:hover {
+            color: var(--primary);
+        }
+
+        .error-illustration {
+            font-size: 4rem;
+            margin-bottom: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="/" class="logo">
+                Repozis TempMail
+            </a>
+            <nav class="header-nav" aria-label="Основная навигация">
+                <a href="/">Главная</a>
+                <a href="/how-it-works.html">Инструкция</a>
+                <a href="/protect-from-spam.html">Анти-Спам</a>
+                <a href="/api.html">API</a>
+                <a href="/faq.html">FAQ</a>
+            </nav>
+            <button class="menu-toggle" aria-label="Открыть меню навигации" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+        </div>
+    </header>
+
+    <div class="container">
+        <main class="error-page">
+            <div class="error-illustration">🔍</div>
+            <div class="error-code">404</div>
+            <h1 class="error-title">Страница не найдена</h1>
+            <p class="error-description">
+                Похоже, эта страница была удалена, перемещена или никогда не существовала. Не волнуйтесь — ваша временная почта по‑прежнему работает!
+            </p>
+
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary btn-large">← На главную</a>
+                <a href="/faq.html" class="btn btn-outline btn-large">Частые вопросы</a>
+            </div>
+
+            <div class="error-links">
+                <a href="/how-it-works.html">Как это работает?</a>
+                <a href="/protect-from-spam.html">Защита от спама</a>
+                <a href="/api.html">API для разработчиков</a>
+                <a href="/contacts.html">Связаться с нами</a>
+            </div>
+        </main>
+    </div>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <div class="footer-brand">
+                Repozis TempMail
+            </div>
+            <nav class="footer-links" aria-label="Дополнительная навигация">
+                <a href="/terms.html">Условия использования</a>
+                <a href="/privacy.html">Конфиденциальность</a>
+                <a href="/contacts.html">Контакты</a>
+                <a href="/api.html">API</a>
+            </nav>
+            <div class="footer-copyright">
+                &copy; 2026 Repozis. Все права защищены.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Yandex.RTB R-A-19133761-15 (Desktop Fullscreen Ad) -->
+    <script>
+    window.yaContextCb.push(() => {
+        Ya.Context.AdvManager.render({
+            "blockId": "R-A-19133761-15",
+            "type": "fullscreen",
+            "platform": "desktop"
+        })
+    })
+    </script>
+    <!-- Yandex.RTB R-A-19133761-16 (Mobile Fullscreen Ad) -->
+    <script>
+    window.yaContextCb.push(() => {
+        Ya.Context.AdvManager.render({
+            "blockId": "R-A-19133761-16",
+            "type": "fullscreen",
+            "platform": "touch"
+        })
+    })
+    </script>
+</body>
+
+</html>

@@ -390,6 +390,11 @@ cron.schedule('0 0 * * *', async () => {
   });
 });
 
+// 404 Handler — must be last route
+app.use((req, res) => {
+    res.status(404).sendFile(path.join(__dirname, 'public', '404.html'));
+});
+
 server.listen(PORT, () => {
   console.log(`TempMail Backend listening on port ${PORT}`);
 });

@@ -5,4 +5,5 @@ Allow: /
 Disallow: /api/
 Disallow: /socket.io/
 
+Host: temp.repozis.ru
 Sitemap: https://temp.repozis.ru/sitemap.xml

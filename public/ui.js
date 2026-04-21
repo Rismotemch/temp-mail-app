@@ -4,8 +4,9 @@ document.addEventListener('DOMContentLoaded', () => {
     
     if (menuToggle && headerNav) {
         menuToggle.addEventListener('click', () => {
+            const isOpen = headerNav.classList.toggle('active');
             menuToggle.classList.toggle('active');
-            headerNav.classList.toggle('active');
+            menuToggle.setAttribute('aria-expanded', isOpen);
             document.body.classList.toggle('no-scroll');
         });
 
@@ -14,7 +15,19 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!headerNav.contains(e.target) && !menuToggle.contains(e.target) && headerNav.classList.contains('active')) {
                 menuToggle.classList.remove('active');
                 headerNav.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
                 document.body.classList.remove('no-scroll');
+            }
+        });
+
+        // Close menu on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && headerNav.classList.contains('active')) {
+                menuToggle.classList.remove('active');
+                headerNav.classList.remove('active');
+                menuToggle.setAttribute('aria-expanded', 'false');
+                document.body.classList.remove('no-scroll');
+                menuToggle.focus();
             }
         });
     }
@@ -28,7 +41,7 @@ function initCookieBanner() {
     if (consent) return;
 
     const bannerHtml = `
-        <div class="cookie-banner" id="cookie-banner">
+        <div class="cookie-banner" id="cookie-banner" role="alert">
             <div class="cookie-text">
                 Мы используем файлы cookie, чтобы сделать работу с сайтом удобнее. Продолжая использовать сайт, вы соглашаетесь с нашей <a href="/privacy.html">Политикой конфиденциальности</a>.
             </div>
